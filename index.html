@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>MAIV Ledger</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#24303D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2EEE2;
+    --paper-raised:#FBF9F3;
+    --ink:#24303D;
+    --ink-soft:#5B6773;
+    --rule:#C7BFA9;
+    --rule-strong:#9C927A;
+    --brass:#A87C2E;
+    --brass-soft:#D9C08F;
+    --redink:#8B3A3A;
+    --shadow: 0 1px 2px rgba(36,48,61,0.06), 0 4px 14px rgba(36,48,61,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 100% 42px;
+    background-position: 0 128px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+  /* ===== Header ===== */
+  header{
+    padding:36px 0 22px;
+    position:relative;
+  }
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:18px;
+  }
+  .masthead h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:2.4rem;
+    margin:0;
+    letter-spacing:-0.01em;
+    line-height:1;
+  }
+  .masthead .sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-top:8px;
+  }
+  .rule-double{
+    height:0;
+    border-top:2px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+    margin-top:22px;
+  }
+
+  /* ===== Stamp ===== */
+  .stamp{
+    border:2px dashed var(--brass);
+    border-radius:10px;
+    padding:10px 18px;
+    transform:rotate(-3deg);
+    color:var(--brass);
+    font-family:'IBM Plex Mono',monospace;
+    text-align:right;
+    min-width:230px;
+    background:rgba(217,192,143,0.08);
+  }
+  .stamp .label{
+    font-size:0.62rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    opacity:0.85;
+    margin-bottom:4px;
+  }
+  .stamp .rows{font-size:0.82rem;line-height:1.5;}
+  .stamp .rows b{font-weight:600;}
+
+  /* ===== Toolbar ===== */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin:26px 0 20px;
+  }
+  .filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .filters label{font-size:0.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.06em;}
+  input[type=date], input[type=text], input[type=number], textarea{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--paper-raised);
+    border:1px solid var(--rule-strong);
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:0.86rem;
+    color:var(--ink);
+  }
+  input:focus, textarea:focus{outline:2px solid var(--brass);outline-offset:1px;}
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:0.85rem;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper-raised);
+    padding:10px 18px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{box-shadow:var(--shadow); transform:translateY(-1px);}
+  .btn.ghost{background:transparent;color:var(--ink);}
+  .btn.brass{background:var(--brass);border-color:var(--brass);color:#fff;}
+  .btn.small{padding:6px 12px;font-size:0.76rem;}
+  .btn.danger{background:var(--redink);border-color:var(--redink);}
+
+  .view-toggle{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden;}
+  .view-toggle button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.74rem;letter-spacing:0.05em;text-transform:uppercase;
+    background:transparent;border:none;padding:8px 14px;cursor:pointer;color:var(--ink);
+  }
+  .view-toggle button.active{background:var(--ink);color:var(--paper-raised);}
+
+  /* ===== Table ===== */
+  table{width:100%;border-collapse:collapse;margin-top:6px;}
+  thead th{
+    text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    border-bottom:2px solid var(--ink);
+    padding:0 10px 10px;
+  }
+  tbody td{
+    padding:14px 10px;
+    border-bottom:1px solid var(--rule);
+    font-size:0.88rem;
+    vertical-align:top;
+  }
+  tbody tr:hover{background:rgba(168,124,46,0.05);}
+  .num{font-family:'IBM Plex Mono',monospace;text-align:right;}
+  .period{font-family:'IBM Plex Mono',monospace;white-space:nowrap;}
+  .owner-tag{
+    display:inline-block;
+    font-size:0.72rem;
+    padding:2px 8px;
+    border:1px solid var(--rule-strong);
+    border-radius:20px;
+    color:var(--ink-soft);
+  }
+  .notes-cell{color:var(--ink-soft);font-size:0.8rem;max-width:220px;}
+  .row-actions{white-space:nowrap;}
+  .row-actions button{background:none;border:none;cursor:pointer;color:var(--ink-soft);font-size:0.78rem;text-decoration:underline;padding:0;margin-right:10px;font-family:'Inter',sans-serif;}
+  .row-actions button:hover{color:var(--ink);}
+
+  /* ===== Cards ===== */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:6px;}
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    position:relative;
+    border-left:3px solid var(--brass);
+  }
+  .card .period{font-family:'Fraunces',serif;font-weight:600;font-size:1.05rem;color:var(--ink);}
+  .card .field{display:flex;justify-content:space-between;margin-top:10px;font-size:0.84rem;border-top:1px dotted var(--rule);padding-top:8px;}
+  .card .field .k{color:var(--ink-soft);}
+  .card .field .v{font-family:'IBM Plex Mono',monospace;font-weight:500;}
+  .card .notes{margin-top:10px;font-size:0.8rem;color:var(--ink-soft);font-style:italic;}
+  .card .actions{margin-top:14px;display:flex;gap:14px;}
+  .card .actions button{background:none;border:none;cursor:pointer;font-size:0.76rem;text-decoration:underline;color:var(--ink-soft);padding:0;font-family:'Inter',sans-serif;}
+  .card .actions button:hover{color:var(--ink);}
+
+  /* ===== Empty / loading ===== */
+  .empty{
+    text-align:center;padding:70px 20px;color:var(--ink-soft);
+    font-family:'IBM Plex Mono',monospace;font-size:0.85rem;
+  }
+
+  /* ===== Modal ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(36,48,61,0.45);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--paper-raised);
+    border-radius:12px;
+    width:100%;max-width:460px;
+    padding:26px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    max-height:90vh;overflow-y:auto;
+  }
+  .modal h2{font-family:'Fraunces',serif;font-weight:600;margin:0 0 18px;font-size:1.3rem;}
+  .field-row{margin-bottom:14px;display:flex;flex-direction:column;gap:5px;}
+  .field-row label{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .modal input, .modal textarea{width:100%;}
+  .modal textarea{resize:vertical;min-height:60px;font-family:'Inter',sans-serif;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--paper);
+    padding:10px 20px;border-radius:8px;font-size:0.84rem;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:80;
+    font-family:'Inter',sans-serif;
+  }
+  .toast.show{opacity:1;}
+
+  .setup-banner{
+    background:#FDF2E9;border:1px solid var(--brass);border-radius:8px;
+    padding:14px 16px;font-size:0.82rem;margin-bottom:20px;color:var(--ink);
+  }
+  .setup-banner code{background:rgba(0,0,0,0.06);padding:1px 5px;border-radius:4px;}
+
+  @media (max-width:640px){
+    .masthead h1{font-size:1.9rem;}
+    thead{display:none;}
+    table, tbody, tr, td{display:block;width:100%;}
+    tbody tr{border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;padding:10px 14px;background:var(--paper-raised);}
+    tbody td{border:none;padding:6px 0;display:flex;justify-content:space-between;gap:10px;}
+    tbody td::before{content:attr(data-label);color:var(--ink-soft);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;font-family:'IBM Plex Mono',monospace;}
+    .notes-cell{max-width:none;text-align:right;}
+    .two-col{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="masthead">
+      <div>
+        <h1>MAIV Ledger</h1>
+        <div class="sub">MAIV Group LLC — Internal Operating Record</div>
+      </div>
+      <div class="stamp" id="stampBox">
+        <div class="label">Period totals</div>
+        <div class="rows" id="stampRows">—</div>
+      </div>
+    </div>
+    <div class="rule-double"></div>
+  </header>
+
+  <div id="setupBanner" class="setup-banner" style="display:none;">
+    Backend не настроен. Открой <code>index.html</code> и вставь свой Apps Script URL и секретный ключ в переменные
+    <code>APPS_SCRIPT_URL</code> и <code>SHARED_SECRET</code> в самом низу файла.
+  </div>
+
+  <div class="toolbar">
+    <div class="filters">
+      <div>
+        <label>From</label><br>
+        <input type="date" id="filterFrom">
+      </div>
+      <div>
+        <label>To</label><br>
+        <input type="date" id="filterTo">
+      </div>
+      <button class="btn ghost small" id="clearFilter" style="margin-top:18px;">Clear</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div class="view-toggle">
+        <button id="viewTableBtn" class="active">Table</button>
+        <button id="viewCardsBtn">Cards</button>
+      </div>
+      <button class="btn brass" id="newEntryBtn">+ New entry</button>
+    </div>
+  </div>
+
+  <div id="content">
+    <div class="empty">Loading…</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">New entry</h2>
+    <form id="entryForm">
+      <div class="two-col">
+        <div class="field-row">
+          <label>Start date</label>
+          <input type="date" id="f_startDate" required>
+        </div>
+        <div class="field-row">
+          <label>End date</label>
+          <input type="date" id="f_endDate" required>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field-row">
+          <label>Hours worked</label>
+          <input type="number" step="0.25" min="0" id="f_hoursWorked" placeholder="0">
+        </div>
+        <div class="field-row">
+          <label>Mileage reimbursement ($)</label>
+          <input type="number" step="0.01" min="0" id="f_mileageReimbursement" placeholder="0.00">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field-row">
+          <label>Reimbursement owner</label>
+          <input type="text" id="f_reimbursementOwner" placeholder="Val / Wife / …">
+        </div>
+        <div class="field-row">
+          <label>Shareholder distribution ($)</label>
+          <input type="number" step="0.01" min="0" id="f_shareholderDistribution" placeholder="0.00">
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Notes (optional)</label>
+        <textarea id="f_notes" placeholder="Any context for this entry…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn brass" id="saveBtn">Save entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwLQbLasR8ouxhEYbfphMm_k2AUDKLBVOgoOSD37JvDYaPBblORrJbE6hTmYLw-WQRfDA/exec';
+const SHARED_SECRET = '0IT6EU9BZH2X8HJM42rDcCad4ho9mJQ';
+/* ============================================ */
+
+let entries = [];
+let editingId = null;
+let currentView = 'table';
+
+const contentEl = document.getElementById('content');
+const overlay = document.getElementById('overlay');
+const toastEl = document.getElementById('toast');
+
+function isConfigured(){
+  return APPS_SCRIPT_URL && !APPS_SCRIPT_URL.startsWith('PASTE_');
+}
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(()=> toastEl.classList.remove('show'), 2200);
+}
+
+function fmtMoney(n){
+  n = Number(n) || 0;
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtHours(n){
+  n = Number(n) || 0;
+  return n.toLocaleString('en-US', {maximumFractionDigits:2}) + 'h';
+}
+function fmtPeriod(a,b){
+  if(!a && !b) return '—';
+  if(a === b || !b) return a;
+  return a + ' → ' + b;
+}
+
+async function loadEntries(){
+  if(!isConfigured()){
+    document.getElementById('setupBanner').style.display = 'block';
+    contentEl.innerHTML = '<div class="empty">Настрой APPS_SCRIPT_URL, чтобы увидеть записи.</div>';
+    return;
+  }
+  try{
+    const res = await fetch(APPS_SCRIPT_URL + '?secret=' + encodeURIComponent(SHARED_SECRET));
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || 'Unknown error');
+    entries = data.entries.sort((a,b) => (b.startDate || '').localeCompare(a.startDate || ''));
+    render();
+  }catch(err){
+    contentEl.innerHTML = '<div class="empty">Ошибка загрузки: ' + err.message + '</div>';
+  }
+}
+
+function filteredEntries(){
+  const from = document.getElementById('filterFrom').value;
+  const to = document.getElementById('filterTo').value;
+  return entries.filter(e => {
+    if(from && e.endDate && e.endDate < from) return false;
+    if(to && e.startDate && e.startDate > to) return false;
+    return true;
+  });
+}
+
+function renderStamp(list){
+  const totalHours = list.reduce((s,e)=> s + (Number(e.hoursWorked)||0), 0);
+  const totalMileage = list.reduce((s,e)=> s + (Number(e.mileageReimbursement)||0), 0);
+  const totalDistribution = list.reduce((s,e)=> s + (Number(e.shareholderDistribution)||0), 0);
+  document.getElementById('stampRows').innerHTML =
+    '<div>Hours: <b>' + fmtHours(totalHours) + '</b></div>' +
+    '<div>Mileage: <b>' + fmtMoney(totalMileage) + '</b></div>' +
+    '<div>Distribution: <b>' + fmtMoney(totalDistribution) + '</b></div>';
+}
+
+function render(){
+  const list = filteredEntries();
+  renderStamp(list);
+
+  if(list.length === 0){
+    contentEl.innerHTML = '<div class="empty">No entries yet. Click “+ New entry” to add the first record.</div>';
+    return;
+  }
+
+  if(currentView === 'table'){
+    renderTable(list);
+  }else{
+    renderCards(list);
+  }
+}
+
+function renderTable(list){
+  let rows = list.map(e => `
+    <tr>
+      <td class="period" data-label="Period">${fmtPeriod(e.startDate, e.endDate)}</td>
+      <td class="num" data-label="Hours">${fmtHours(e.hoursWorked)}</td>
+      <td class="num" data-label="Mileage">${fmtMoney(e.mileageReimbursement)}</td>
+      <td data-label="Owner">${e.reimbursementOwner ? '<span class="owner-tag">'+escapeHtml(e.reimbursementOwner)+'</span>' : '—'}</td>
+      <td class="num" data-label="Distribution">${fmtMoney(e.shareholderDistribution)}</td>
+      <td class="notes-cell" data-label="Notes">${escapeHtml(e.notes || '')}</td>
+      <td class="row-actions" data-label="">
+        <button onclick="openEdit('${e.id}')">Edit</button>
+        <button onclick="removeEntry('${e.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+
+  contentEl.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Period</th><th>Hours</th><th>Mileage</th><th>Owner</th><th>Distribution</th><th>Notes</th><th></th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function renderCards(list){
+  let cards = list.map(e => `
+    <div class="card">
+      <div class="period">${fmtPeriod(e.startDate, e.endDate)}</div>
+      <div class="field"><span class="k">Hours worked</span><span class="v">${fmtHours(e.hoursWorked)}</span></div>
+      <div class="field"><span class="k">Mileage reimbursement</span><span class="v">${fmtMoney(e.mileageReimbursement)}</span></div>
+      <div class="field"><span class="k">Reimbursement owner</span><span class="v">${escapeHtml(e.reimbursementOwner || '—')}</span></div>
+      <div class="field"><span class="k">Shareholder distribution</span><span class="v">${fmtMoney(e.shareholderDistribution)}</span></div>
+      ${e.notes ? '<div class="notes">'+escapeHtml(e.notes)+'</div>' : ''}
+      <div class="actions">
+        <button onclick="openEdit('${e.id}')">Edit</button>
+        <button onclick="removeEntry('${e.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+  contentEl.innerHTML = `<div class="cards">${cards}</div>`;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ===== Modal / form ===== */
+function openNew(){
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'New entry';
+  document.getElementById('entryForm').reset();
+  overlay.classList.add('open');
+}
+
+window.openEdit = function(id){
+  const e = entries.find(x => x.id === id);
+  if(!e) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit entry';
+  document.getElementById('f_startDate').value = e.startDate || '';
+  document.getElementById('f_endDate').value = e.endDate || '';
+  document.getElementById('f_hoursWorked').value = e.hoursWorked || '';
+  document.getElementById('f_mileageReimbursement').value = e.mileageReimbursement || '';
+  document.getElementById('f_reimbursementOwner').value = e.reimbursementOwner || '';
+  document.getElementById('f_shareholderDistribution').value = e.shareholderDistribution || '';
+  document.getElementById('f_notes').value = e.notes || '';
+  overlay.classList.add('open');
+}
+
+function closeModal(){
+  overlay.classList.remove('open');
+}
+
+window.removeEntry = async function(id){
+  if(!confirm('Delete this entry? This cannot be undone.')) return;
+  try{
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method:'POST',
+      body: JSON.stringify({ action:'delete', id, secret: SHARED_SECRET })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error);
+    entries = entries.filter(e => e.id !== id);
+    render();
+    showToast('Entry deleted');
+  }catch(err){
+    showToast('Error: ' + err.message);
+  }
+}
+
+document.getElementById('entryForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const payload = {
+    action: editingId ? 'update' : 'create',
+    id: editingId,
+    startDate: document.getElementById('f_startDate').value,
+    endDate: document.getElementById('f_endDate').value,
+    hoursWorked: document.getElementById('f_hoursWorked').value,
+    mileageReimbursement: document.getElementById('f_mileageReimbursement').value,
+    reimbursementOwner: document.getElementById('f_reimbursementOwner').value,
+    shareholderDistribution: document.getElementById('f_shareholderDistribution').value,
+    notes: document.getElementById('f_notes').value,
+    secret: SHARED_SECRET
+  };
+  const saveBtn = document.getElementById('saveBtn');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  try{
+    const res = await fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error);
+    closeModal();
+    showToast('Entry saved');
+    await loadEntries();
+  }catch(err){
+    showToast('Error: ' + err.message);
+  }finally{
+    saveBtn.disabled = false; saveBtn.textContent = 'Save entry';
+  }
+});
+
+document.getElementById('newEntryBtn').addEventListener('click', openNew);
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+overlay.addEventListener('click', (e) => { if(e.target === overlay) closeModal(); });
+
+document.getElementById('viewTableBtn').addEventListener('click', () => {
+  currentView = 'table';
+  document.getElementById('viewTableBtn').classList.add('active');
+  document.getElementById('viewCardsBtn').classList.remove('active');
+  render();
+});
+document.getElementById('viewCardsBtn').addEventListener('click', () => {
+  currentView = 'cards';
+  document.getElementById('viewCardsBtn').classList.add('active');
+  document.getElementById('viewTableBtn').classList.remove('active');
+  render();
+});
+
+document.getElementById('filterFrom').addEventListener('change', render);
+document.getElementById('filterTo').addEventListener('change', render);
+document.getElementById('clearFilter').addEventListener('click', () => {
+  document.getElementById('filterFrom').value = '';
+  document.getElementById('filterTo').value = '';
+  render();
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+loadEntries();
+</script>
+</body>
+</html>
